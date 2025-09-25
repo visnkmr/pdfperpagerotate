@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PDFViewer, PDFUpload, PDFToolbar, ErrorBoundary } from '@/components';
 import { PDFDocument, PageRotationState } from '@/types/pdf';
+import { PDFDocument as PDFLibDocument, degrees } from 'pdf-lib';
 
 export default function Home() {
   const [selectedDocument, setSelectedDocument] = useState<PDFDocument | null>(null);
@@ -47,10 +48,55 @@ export default function Home() {
     setPageRotations(rotations);
   };
 
-  const handleDownload = () => {
-    if (selectedDocument) {
-      // This will be implemented when we add actual PDF manipulation
-      console.log('Download:', selectedDocument.name);
+  const handleDownload = async () => {
+    if (!selectedDocument) return;
+
+    try {
+      // Show loading state
+      console.log('Processing PDF for download...');
+
+      // Fetch the original PDF
+      const response = await fetch(selectedDocument.url);
+      const arrayBuffer = await response.arrayBuffer();
+
+      // Load PDF with pdf-lib
+      const pdfDoc = await PDFLibDocument.load(arrayBuffer);
+
+      // Apply rotations to each page
+      Object.entries(pageRotations).forEach(([pageNumStr, rotation]) => {
+        const pageNum = parseInt(pageNumStr);
+        if (pageNum >= 1 && pageNum <= pdfDoc.getPageCount()) {
+          const page = pdfDoc.getPage(pageNum - 1); // pdf-lib uses 0-based indexing
+          const currentRotation = page.getRotation();
+
+          // Only rotate if there's an actual change
+          if (currentRotation.angle !== rotation) {
+            page.setRotation(degrees(rotation));
+          }
+        }
+      });
+
+      // Save the modified PDF
+      const modifiedPdfBytes = await pdfDoc.save();
+
+      // Create download link
+      const blob = new Blob([new Uint8Array(modifiedPdfBytes)], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rotated_${selectedDocument.name}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up
+      URL.revokeObjectURL(url);
+
+      console.log('PDF downloaded successfully with rotations applied');
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      alert('Error processing PDF for download. Please try again.');
     }
   };
 

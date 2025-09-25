@@ -1,103 +1,210 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { PDFViewer, PDFUpload, PDFToolbar, ErrorBoundary } from '@/components';
+import { PDFDocument, PageRotationState } from '@/types/pdf';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [selectedDocument, setSelectedDocument] = useState<PDFDocument | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [pageRotations, setPageRotations] = useState<PageRotationState>({});
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const handleFileUpload = (file: File) => {
+    // Create a mock document object for now
+    const mockDocument: PDFDocument = {
+      id: `pdf_${Date.now()}`,
+      name: file.name,
+      url: URL.createObjectURL(file),
+      size: file.size,
+      pages: 1, // This would be determined by the actual PDF
+      uploadedAt: new Date(),
+    };
+    
+    setSelectedDocument(mockDocument);
+    setCurrentPage(1);
+    setZoom(1);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
+  const handleZoomChange = (newZoom: number) => {
+    setZoom(newZoom);
+  };
+
+  const handleRotate = (pageNumber: number, rotation: number) => {
+    // Update page rotation state
+    setPageRotations(prev => ({
+      ...prev,
+      [pageNumber]: rotation
+    }));
+    console.log(`Page ${pageNumber} rotated to ${rotation}°`);
+  };
+
+  const handlePageRotationsChange = (rotations: PageRotationState) => {
+    setPageRotations(rotations);
+  };
+
+  const handleDownload = () => {
+    if (selectedDocument) {
+      // This will be implemented when we add actual PDF manipulation
+      console.log('Download:', selectedDocument.name);
+    }
+  };
+
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen">
+        {/* Professional Header */}
+        <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0L8 8m4 0H8m4 0v8" />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  PDF Per Page Rotate
+                </h1>
+                <p className="text-sm text-gray-600 hidden sm:block">
+                  Professional PDF rotation tool
+                </p>
+              </div>
+            </div>
+            <div className="hidden md:flex items-center space-x-6 text-sm text-gray-500">
+              <span className="flex items-center">
+                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Free to use
+              </span>
+              <span className="flex items-center">
+                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Instant processing
+              </span>
+            </div>
+          </div>
         </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+        {!selectedDocument ? (
+          // Enhanced Upload Area
+          <div className="min-h-[calc(100vh-200px)] flex flex-col justify-center">
+            <div className="text-center max-w-2xl mx-auto">
+              <div className="mb-8">
+                <div className="w-16 h-16 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                  </svg>
+                </div>
+                <h2 className="text-4xl font-bold text-gray-900 mb-4">
+                  Upload Your PDF
+                </h2>
+                <p className="text-xl text-gray-600 mb-2">
+                  Select a PDF file to start rotating pages individually
+                </p>
+                <p className="text-sm text-gray-500 mb-8">
+                  Rotate specific pages by 90°, 180°, or 270° with precision
+                </p>
+              </div>
+
+              <div className="mb-8">
+                <PDFUpload onUpload={handleFileUpload} />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+                <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Easy Upload</h3>
+                  <p className="text-sm text-gray-600">Simply drag and drop your PDF file or click to browse</p>
+                </div>
+
+                <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Individual Rotation</h3>
+                  <p className="text-sm text-gray-600">Rotate each page independently with precise control</p>
+                </div>
+
+                <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                  <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                    <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Instant Download</h3>
+                  <p className="text-sm text-gray-600">Download your modified PDF instantly after processing</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          // Enhanced PDF Viewer Layout
+          <div className="space-y-6">
+            {/* Enhanced Toolbar */}
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <PDFToolbar
+                document={selectedDocument}
+                currentPage={currentPage}
+                totalPages={selectedDocument.pages}
+                zoom={zoom}
+                onPageChange={handlePageChange}
+                onZoomChange={handleZoomChange}
+                onRotate={handleRotate}
+                onDownload={handleDownload}
+              />
+            </div>
+
+            {/* Enhanced PDF Viewer */}
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+              <div className="p-4 lg:p-6">
+                <PDFViewer
+                  document={selectedDocument}
+                  currentPage={currentPage}
+                  zoom={zoom}
+                  pageRotations={pageRotations}
+                  onPageChange={handlePageChange}
+                  onRotate={handleRotate}
+                  onZoom={(z) => setZoom(z)}
+                  onCurrentPageChange={setCurrentPage}
+                  onZoomChange={setZoom}
+                  onPageRotationsChange={setPageRotations}
+                />
+              </div>
+            </div>
+
+            {/* Enhanced Upload New PDF */}
+            <div className="bg-gray-50 rounded-lg p-4 text-center">
+              <button
+                onClick={() => setSelectedDocument(null)}
+                className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-colors duration-200 shadow-sm"
+              >
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+                </svg>
+                Upload a different PDF
+              </button>
+            </div>
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
+    </ErrorBoundary>
   );
 }

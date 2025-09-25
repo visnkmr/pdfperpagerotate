@@ -1,0 +1,38 @@
+/* PDF Viewer Custom Styles */
+
+/* Hide text layer elements that appear below canvas */
+.react-pdf__Page__textContent {
+  display: none !important;
+}
+
+/* Ensure canvas takes full space without extra elements */
+.react-pdf__Page__canvas {
+  display: block !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+/* Hide any text layer divs */
+[class*="textLayer"] {
+  display: none !important;
+}
+
+/* Hide selecting layers */
+[class*="selecting"] {
+  display: none !important;
+}
+
+/* Hide text content layers */
+.react-pdf__Page .textLayer {
+  display: none !important;
+}
+
+/* Ensure page content doesn't have extra height from hidden elements */
+.react-pdf__Page {
+  position: relative !important;
+}
+
+/* Fix for any absolute positioned text layers */
+.react-pdf__Page > div[style*="position: absolute"] {
+  display: none !important;
+}

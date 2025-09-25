@@ -149,61 +149,6 @@ export default function PDFViewerClient({
   return (
     <div className="w-full h-full overflow-auto bg-gray-50" ref={containerRef}>
       <div className="min-h-full p-2 sm:p-4">
-        {/* Enhanced Zoom Controls - Mobile First */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-4">
-          <div className="flex flex-wrap justify-center items-center gap-2">
-            <button
-              onClick={() => handleZoomChange(zoom - 0.1)}
-              className="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium"
-              aria-label="Zoom out"
-            >
-              <span className="hidden sm:inline">−</span>
-              <span className="sm:hidden">−</span>
-            </button>
-
-            <span className="px-3 py-2 text-sm bg-blue-50 text-blue-700 rounded-lg min-w-[60px] text-center font-medium">
-              {getZoomLevel(zoom)}
-            </span>
-
-            <button
-              onClick={() => handleZoomChange(zoom + 0.1)}
-              className="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium"
-              aria-label="Zoom in"
-            >
-              <span className="hidden sm:inline">+</span>
-              <span className="sm:hidden">+</span>
-            </button>
-
-            <div className="h-6 w-px bg-gray-300 hidden sm:block"></div>
-
-            <button
-              onClick={() => handleZoomChange(1)}
-              className="px-3 py-2 text-sm bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors"
-              aria-label="Reset zoom to 100%"
-            >
-              <span className="hidden sm:inline">100%</span>
-              <span className="sm:hidden">Reset</span>
-            </button>
-
-            <button
-              onClick={() => handleZoomChange(0.8)}
-              className="px-3 py-2 text-sm bg-green-100 hover:bg-green-200 text-green-700 rounded-lg transition-colors"
-              aria-label="Fit to width"
-            >
-              <span className="hidden sm:inline">Fit Width</span>
-              <span className="sm:hidden">Fit</span>
-            </button>
-
-            <button
-              onClick={() => handleZoomChange(0.6)}
-              className="px-3 py-2 text-sm bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg transition-colors"
-              aria-label="Fit to page"
-            >
-              <span className="hidden sm:inline">Fit Page</span>
-              <span className="sm:hidden">Page</span>
-            </button>
-          </div>
-        </div>
 
         {/* Enhanced PDF Document */}
         <Document
@@ -227,7 +172,7 @@ export default function PDFViewerClient({
               <span className="text-sm text-red-500 mt-1">{document.name}</span>
             </div>
           }
-          className="flex flex-col items-center space-y-6"
+          className="flex flex-col items-center space-y-3"
         >
           {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNumber) => {
             const rotation = getPageRotation(pageNumber);
@@ -249,23 +194,69 @@ export default function PDFViewerClient({
                     </span>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-3">
+                    {/* Zoom Controls */}
+                    <div className="flex items-center space-x-1">
+                      <button
+                        onClick={() => handleZoomChange(zoom - 0.1)}
+                        className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded transition-colors font-medium"
+                        aria-label="Zoom out"
+                      >
+                        <span className="hidden sm:inline">−</span>
+                        <span className="sm:hidden">−</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleZoomChange(1)}
+                        className="px-2 py-1 text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 rounded transition-colors"
+                        aria-label="Reset zoom to 100%"
+                      >
+                        <span className="hidden sm:inline">100%</span>
+                        <span className="sm:hidden">Reset</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleZoomChange(0.8)}
+                        className="px-2 py-1 text-xs bg-green-100 hover:bg-green-200 text-green-700 rounded transition-colors"
+                        aria-label="Fit to width"
+                      >
+                        <span className="hidden sm:inline">Fit</span>
+                        <span className="sm:hidden">Fit</span>
+                      </button>
+
+                      <span className="px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded min-w-[40px] text-center font-medium">
+                        {getZoomLevel(zoom)}
+                      </span>
+
+                      <button
+                        onClick={() => handleZoomChange(zoom + 0.1)}
+                        className="px-2 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded transition-colors font-medium"
+                        aria-label="Zoom in"
+                      >
+                        <span className="hidden sm:inline">+</span>
+                        <span className="sm:hidden">+</span>
+                      </button>
+                    </div>
+
+                    <div className="h-4 w-px bg-gray-300"></div>
+
+                    {/* Rotation Controls */}
                     <button
                       onClick={() => rotatePage(pageNumber, 'left')}
-                      className="px-3 py-1.5 text-xs bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors font-medium shadow-sm"
+                      className="px-2 py-1 text-xs bg-white hover:bg-gray-100 border border-gray-300 rounded transition-colors font-medium shadow-sm"
                       aria-label={`Rotate page ${pageNumber} left`}
                     >
                       <span className="hidden sm:inline">↺</span>
                       <span className="sm:hidden">Left</span>
                     </button>
 
-                    <span className="px-3 py-1.5 text-xs bg-blue-50 text-blue-700 rounded-lg min-w-[45px] text-center font-medium border border-blue-200">
+                    <span className="px-2 py-1 text-xs bg-blue-50 text-blue-700 rounded min-w-[35px] text-center font-medium border border-blue-200">
                       {rotation}°
                     </span>
 
                     <button
                       onClick={() => rotatePage(pageNumber, 'right')}
-                      className="px-3 py-1.5 text-xs bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors font-medium shadow-sm"
+                      className="px-2 py-1 text-xs bg-white hover:bg-gray-100 border border-gray-300 rounded transition-colors font-medium shadow-sm"
                       aria-label={`Rotate page ${pageNumber} right`}
                     >
                       <span className="hidden sm:inline">↻</span>
@@ -275,7 +266,7 @@ export default function PDFViewerClient({
                 </div>
 
                 {/* Enhanced Page Content */}
-                <div className="relative p-4">
+                <div className="relative p-2">
                   {isLoading && (
                     <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg">
                       <div className="flex flex-col items-center">
@@ -302,8 +293,8 @@ export default function PDFViewerClient({
                       onLoadSuccess={() => handlePageLoadSuccess(pageNumber)}
                       onLoadError={(error) => handlePageLoadError(pageNumber, error)}
                       className="shadow-sm transition-opacity duration-200"
-                      renderTextLayer={true}
-                      renderAnnotationLayer={true}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
                     />
                   )}
                 </div>
